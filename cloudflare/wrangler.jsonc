@@ -1,0 +1,17 @@
+
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tight-block-518f",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-14",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "job-agent-db",
+      "database_id": "99202ef2-badb-4107-aecf-f013bdca5dbe"
+    }
+  ],
+  "triggers": {
+    "crons": ["*/15 * * * *"]
+  }
+}

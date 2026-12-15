@@ -1,30 +1,30 @@
-
-# Virtual environments
-venv/
+# Python
+__pycache__/
+*.py[cod]
 .venv/
 job-agent-env/
 
-# Environment variables / secrets
+node_modules/
+cloudflare/.wrangler/
+cloudflare/.dev.vars
+.dev.vars
 .env
 .env.*
+!.env.example
 
-# Python cache
-__pycache__/
-*.py[cod]
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+.dev.vars
 
-# Databases
+# Local databases
 *.db
 *.sqlite
 *.sqlite3
 
-# Logs
-*.log
-logs/
+# Cloudflare
+cloudflare/.wrangler/
 
 # IDE
 .vscode/
-.idea/
-
-# OS
-.DS_Store
-Thumbs.db
