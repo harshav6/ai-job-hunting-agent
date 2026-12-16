@@ -1,5 +1,5 @@
 
-const API_URL = "http://localhost:8787";
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8787";
 
 export interface Job {
   id: string;
@@ -207,5 +207,30 @@ export async function updateApplication(
     `/api/applications/${encodeURIComponent(applicationId)}`,
     "PATCH",
     updates
+  );
+}
+
+
+export interface HiringContact {
+  name: string;
+  headline: string;
+  title: string;
+  company: string;
+  location: string;
+  linkedinUrl: string | null;
+}
+
+export interface HiringContactsResponse {
+  contacts: HiringContact[];
+  company?: string;
+  message?: string;
+}
+
+export async function findHiringContacts(
+  jobId: string
+): Promise<HiringContactsResponse> {
+  return apiRequest<HiringContactsResponse>(
+    `/api/jobs/${encodeURIComponent(jobId)}/contacts`,
+    "POST"
   );
 }

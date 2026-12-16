@@ -5,23 +5,48 @@
   "main": "src/index.js",
   "compatibility_date": "2026-12-15",
   "compatibility_flags": ["nodejs_compat"],
-  
-"d1_databases": [
-  {
-    "binding": "DB",
-    "database_name": "ai-job-platform-dev",
-    "database_id": "f9ef0623-b4e9-449f-bb06-516d205927dd"
-  },
-  {
-    "binding": "JOBS_DB",
-    "database_name": "job-agent-db",
-    "database_id": "99202ef2-badb-4107-aecf-f013bdca5dbe",
-    "remote": true
-  }
-],
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ai-job-platform-dev",
+      "database_id": "f9ef0623-b4e9-449f-bb06-516d205927dd"
+    },
+    {
+      "binding": "JOBS_DB",
+      "database_name": "job-agent-db",
+      "database_id": "99202ef2-badb-4107-aecf-f013bdca5dbe",
+      "remote": true
+    }
+  ],
 
   "vars": {
     "BETTER_AUTH_URL": "http://localhost:8787",
     "ENVIRONMENT": "development"
+  },
+
+  "env": {
+    "production": {
+      "name": "ai-job-platform-api-prod",
+
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "ai-job-platform-prod",
+          "database_id": "268938c0-2ec5-42ac-a1b9-7359f815f78e"
+        },
+        {
+          "binding": "JOBS_DB",
+          "database_name": "job-agent-db",
+          "database_id": "99202ef2-badb-4107-aecf-f013bdca5dbe"
+        }
+      ],
+
+      "vars": {
+        "BETTER_AUTH_URL": "https://ai-job-platform-api-prod.harshavardhanv16.workers.dev",
+        "FRONTEND_URL": "https://feature-multi-user-foundatio.jobpilot-1iv.pages.dev",
+        "ENVIRONMENT": "production"
+      }
+    }
   }
 }

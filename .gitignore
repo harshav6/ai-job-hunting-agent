@@ -28,3 +28,7 @@ cloudflare/.wrangler/
 
 # IDE
 .vscode/
+
+# Cloudflare local development state
+.wrangler/
+**/.wrangler/
