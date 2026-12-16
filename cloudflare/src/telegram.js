@@ -1,31 +1,58 @@
 
 export async function sendTelegramMessage(env, message) {
   const token = env.TELEGRAM_BOT_TOKEN;
-  const chatId = env.TELEGRAM_CHAT_ID;
 
-  if (!token || !chatId) {
+  // Support multiple chat IDs while retaining the old configuration.
+  const chatIds = [
+    ...(env.TELEGRAM_CHAT_IDS || "")
+      .split(",")
+      .map(id => id.trim())
+      .filter(Boolean),
+    env.TELEGRAM_CHAT_ID
+  ].filter(Boolean);
+
+  const uniqueChatIds = [...new Set(chatIds)];
+
+  if (!token || uniqueChatIds.length === 0) {
     throw new Error("Telegram credentials are missing.");
   }
 
-  const response = await fetch(
-    `https://api.telegram.org/bot${token}/sendMessage`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        chat_id: chatId,
-        text: message
-      })
-    }
+  const results = await Promise.allSettled(
+    uniqueChatIds.map(async chatId => {
+      const response = await fetch(
+        `https://api.telegram.org/bot${token}/sendMessage`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            chat_id: chatId,
+            text: message
+          })
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.ok) {
+        throw new Error(`Telegram delivery failed for chat ${chatId}`);
+      }
+
+      return chatId;
+    })
   );
 
-  const result = await response.json();
+  const sent = results.filter(r => r.status === "fulfilled");
+  const failed = results.filter(r => r.status === "rejected");
 
-  if (!response.ok || !result.ok) {
-    throw new Error("Telegram message delivery failed.");
+  console.log(
+    `Telegram delivery: ${sent.length} sent, ${failed.length} failed`
+  );
+
+  if (failed.length > 0) {
+    throw new Error("Some Telegram notifications failed.");
   }
 
-  return result;
+  return { sent: sent.length, failed: failed.length };
 }

@@ -618,3 +618,154 @@
   color: var(--text-primary);
   border-color: var(--border);
 }
+
+
+/* Hiring contacts */
+
+.jp-contacts-section {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.jp-contacts-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 11px 16px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-secondary);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.jp-contacts-button:hover:not(:disabled) {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.jp-contacts-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.jp-contacts-panel {
+  margin-top: 14px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.jp-contacts-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  color: var(--text-primary);
+}
+
+.jp-contacts-heading h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 5px;
+  font-size: 15px;
+}
+
+.jp-contacts-heading > svg {
+  color: var(--accent);
+}
+
+.jp-contacts-heading span,
+.jp-contact-person span,
+.jp-contact-person small {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.jp-contact-results {
+  display: grid;
+  gap: 10px;
+}
+
+.jp-contact-person {
+  display: flex;
+  gap: 12px;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-secondary);
+}
+
+.jp-contact-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.jp-contact-info {
+  min-width: 0;
+}
+
+.jp-contact-info strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--text-primary);
+  font-size: 14px;
+}
+
+.jp-contact-info a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.jp-contact-empty,
+.jp-contact-status {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.jp-contact-error {
+  display: flex;
+  gap: 8px;
+  color: #e36b6b;
+  font-size: 13px;
+}
+
+.jp-contact-disclaimer {
+  display: block;
+  margin-top: 14px;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.jp-spin {
+  animation: jp-spin 1s linear infinite;
+}
+
+@keyframes jp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

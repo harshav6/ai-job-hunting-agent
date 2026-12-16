@@ -1,13 +1,24 @@
 
+import { useState } from "react";
+
 import {
   MapPin,
   BriefcaseBusiness,
   Clock3,
   ExternalLink,
-  Building2
+  Building2,
+  Users,
+  Loader2,
+  Search,
+  AlertCircle
 } from "lucide-react";
 
 import type { Job } from "../../lib/jobs";
+import {
+  findHiringContacts,
+  type HiringContact
+} from "../../lib/jobs";
+
 import type { DashboardTab } from "./Sidebar";
 
 interface JobCardProps {
@@ -38,17 +49,16 @@ function getLocation(job: Job) {
     .filter(Boolean)
     .join(", ") || "Location not specified";
 }
-
-function formatSalary(salary: Job["salary"]) {
+function formatSalary(salary: Job["salary"]): string {
   if (!salary) return "";
 
-  let value = salary;
+  let value: unknown = salary;
 
   if (typeof value === "string") {
     try {
       value = JSON.parse(value);
     } catch {
-      return value;
+      return String(value);
     }
   }
 
@@ -65,7 +75,7 @@ function formatSalary(salary: Job["salary"]) {
 
   const formatter = new Intl.NumberFormat("de-DE", {
     style: "currency",
-    currency: data.currency || "EUR"
+    currency: data.currency || "EUR",
   });
 
   let amount = "";
@@ -81,10 +91,65 @@ function formatSalary(salary: Job["salary"]) {
   if (!amount) return "";
 
   const period = data.period
-    ? `/${data.period.replace("hour", "hr").replace("month", "month")}`
+    ? `/${data.period.replace("hour", "hr")}`
     : "";
 
   return `${amount}${period}`;
+}
+function ContactResults({
+  contacts
+}: {
+  contacts: HiringContact[];
+}) {
+  if (!contacts.length) {
+    return (
+      <p className="jp-contact-empty">
+        No matching public recruiter profiles found.
+      </p>
+    );
+  }
+
+  return (
+    <div className="jp-contact-results">
+      {contacts.map((contact, index) => (
+        <div
+          className="jp-contact-person"
+          key={`${contact.linkedinUrl || contact.name}-${index}`}
+        >
+          <div className="jp-contact-avatar">
+            <Users size={19} />
+          </div>
+
+          <div className="jp-contact-info">
+            <strong>{contact.name}</strong>
+
+            {contact.headline && (
+              <span>{contact.headline}</span>
+            )}
+
+            {!contact.headline && contact.title && (
+              <span>{contact.title}</span>
+            )}
+
+            {contact.location && (
+              <small>{contact.location}</small>
+            )}
+
+            {contact.linkedinUrl && (
+              <a
+                href={contact.linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View LinkedIn profile
+                <ExternalLink size={13} />
+              </a>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
 }
 
 function JobCard({
@@ -95,9 +160,44 @@ function JobCard({
   onToggleSave,
   onMarkApplied
 }: JobCardProps) {
+  const [contacts, setContacts] = useState<HiringContact[]>([]);
+  const [contactsOpen, setContactsOpen] = useState(false);
+  const [contactsLoading, setContactsLoading] = useState(false);
+  const [contactsError, setContactsError] = useState("");
+  const [contactsSearched, setContactsSearched] = useState(false);
+
+  async function handleFindContacts() {
+    if (contactsSearched) {
+      setContactsOpen(current => !current);
+      return;
+    }
+
+    setContactsOpen(true);
+    setContactsLoading(true);
+    setContactsError("");
+
+    try {
+      const result = await findHiringContacts(job.id);
+
+      setContacts(result.contacts || []);
+      setContactsSearched(true);
+
+      if (result.message) {
+        setContactsError(result.message);
+      }
+    } catch (error) {
+      setContactsError(
+        error instanceof Error
+          ? error.message
+          : "Unable to find hiring contacts."
+      );
+    } finally {
+      setContactsLoading(false);
+    }
+  }
+
   return (
     <article className="jp-job-card">
-      {/* Job heading */}
       <div className="jp-job-heading">
         <div className="jp-company-logo">
           {job.company_logo ? (
@@ -123,6 +223,7 @@ function JobCard({
         </div>
 
         <button
+          type="button"
           className={`jp-save ${isSaved ? "saved" : ""}`}
           onClick={() => onToggleSave(job.id)}
         >
@@ -130,7 +231,6 @@ function JobCard({
         </button>
       </div>
 
-      {/* Job information */}
       <div className="jp-job-meta">
         <span>
           <MapPin size={15} />
@@ -148,9 +248,8 @@ function JobCard({
         </span>
       </div>
 
-      {/* Job types and field */}
       <div className="jp-job-tags">
-        {(job.types || []).map((type, index) => (
+        {(Array.isArray(job.types) ? job.types : []).map((type, index) => (
           <span key={`${type}-${index}`}>
             {type.replaceAll("_", " ")}
           </span>
@@ -159,7 +258,6 @@ function JobCard({
         {job.field && <span>{job.field}</span>}
       </div>
 
-      {/* Matched skills */}
       {activeTab === "recommended" &&
         job.matched_skills &&
         job.matched_skills.length > 0 && (
@@ -172,8 +270,7 @@ function JobCard({
           </div>
         )}
 
-      {/* Job skills */}
-      {job.skills?.length > 0 && (
+      {Array.isArray(job.skills) && job.skills.length > 0 && (
         <div className="jp-skills">
           {job.skills.slice(0, 6).map((skill, index) => (
             <span key={`${skill}-${index}`}>
@@ -183,12 +280,12 @@ function JobCard({
         </div>
       )}
 
-      {/* Job footer */}
       <div className="jp-job-footer">
         <span>{formatSalary(job.salary)}</span>
 
         <div>
           <button
+            type="button"
             className="jp-applied-button"
             onClick={() => onMarkApplied(job.id)}
             disabled={isApplied}
@@ -208,6 +305,68 @@ function JobCard({
             </a>
           )}
         </div>
+      </div>
+
+      {/* Hiring contacts */}
+      <div className="jp-contacts-section">
+        <button
+          type="button"
+          className="jp-contacts-button"
+          onClick={handleFindContacts}
+          disabled={contactsLoading || !job.company_name}
+        >
+          {contactsLoading ? (
+            <Loader2 size={17} className="jp-spin" />
+          ) : (
+            <Search size={17} />
+          )}
+
+          {contactsLoading
+            ? "Finding contacts..."
+            : contactsSearched
+              ? contactsOpen
+                ? "Hide contacts"
+                : "Show contacts"
+              : "Find Hiring Contacts"}
+        </button>
+
+        {contactsOpen && (
+          <div className="jp-contacts-panel">
+            <div className="jp-contacts-heading">
+              <div>
+                <h4>
+                  <Users size={17} />
+                  Hiring contacts
+                </h4>
+                <span>{job.company_name}</span>
+              </div>
+
+              <ExternalLink size={22} />
+            </div>
+
+            {contactsLoading && (
+              <p className="jp-contact-status">
+                Searching public professional profiles...
+              </p>
+            )}
+
+            {!contactsLoading && contactsError && (
+              <p className="jp-contact-error">
+                <AlertCircle size={16} />
+                {contactsError}
+              </p>
+            )}
+
+            {!contactsLoading && !contactsError && (
+              <ContactResults contacts={contacts} />
+            )}
+
+            <small className="jp-contact-disclaimer">
+              Public professional profiles only. These people
+              are not necessarily responsible for this vacancy.
+            </small>
+          </div>
+        )}
       </div>
     </article>
   );
